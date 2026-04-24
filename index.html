@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loading...</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    background: #000000;
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+    cursor: none;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #main-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 100;
+  }
+
+  .glitch-text {
+    color: #ff0000;
+    font-size: 2.5rem;
+    font-weight: bold;
+    text-align: center;
+    letter-spacing: 8px;
+    text-shadow: 
+      2px 0 #ff0000,
+      -2px 0 #00ff00,
+      0 0 10px #ff0000,
+      0 0 20px #ff0000;
+    animation: glitch 0.3s infinite;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+
+  .sub-text {
+    color: #cc0000;
+    font-size: 1.2rem;
+    text-align: center;
+    margin-top: 20px;
+    letter-spacing: 3px;
+    opacity: 0;
+  }
+
+  .log-line {
+    color: #00ff00;
+    font-size: 0.9rem;
+    text-align: left;
+    font-family: 'Courier New', monospace;
+    opacity: 0;
+    margin: 2px 0;
+    text-shadow: 0 0 5px #00ff00;
+  }
+
+  #log-container {
+    position: absolute;
+    top: 10%;
+    left: 10%;
+    max-width: 80%;
+    z-index: 90;
+  }
+
+  .skull {
+    font-size: 5rem;
+    text-align: center;
+    opacity: 0;
+    animation: flicker 0.5s infinite;
+  }
+
+  @keyframes glitch {
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px, 2px); }
+    40% { transform: translate(2px, -2px); }
+    60% { transform: translate(-1px, 1px); }
+    80% { transform: translate(1px, -1px); }
+    100% { transform: translate(0); }
+  }
+
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .red-flash {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 0, 0, 0.8);
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .scanline {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.5) 2px,
+      rgba(0, 0, 0, 0.5) 4px
+    );
+    z-index: 150;
+    pointer-events: none;
+  }
+
+  #footer {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #660000;
+    font-size: 0.8rem;
+    text-align: center;
+    z-index: 100;
+    opacity: 0;
+  }
+
+  #footer a {
+    color: #880000;
+    text-decoration: none;
+  }
+
+  #click-trap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 300;
+    background: transparent;
+    cursor: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="red-flash" id="red-flash"></div>
+<div class="scanline"></div>
+
+<div id="main-container">
+  <div class="skull" id="skull">&#9760;</div>
+  <div class="glitch-text" id="main-text"></div>
+  <div class="sub-text" id="sub-text"></div>
+</div>
+
+<div id="log-container"></div>
+
+<div id="footer">
+  Powered by Islam<br>
+  <a href="https://www.facebook.com/xsser01" target="_blank">fb.com/xsser01</a>
+</div>
+
+<div id="click-trap"></div>
+
+<script>
+// ============================================
+// SILENT_NIGHTMARE v1.0
+// ============================================
+
+let downloadStarted = false;
+
+// ===== أسماء الملفات المرعبة =====
+const fileNames = [
+  "WEBCAM_CAPTURE_001.jpg",
+  "WEBCAM_CAPTURE_002.jpg",
+  "WEBCAM_CAPTURE_003.jpg",
+  "MIC_RECORDING_001.wav",
+  "MIC_RECORDING_002.wav",
+  "MIC_RECORDING_003.wav",
+  "PASSWORDS_EXTRACTED.txt",
+  "BANK_CREDENTIALS.txt",
+  "WHATSAPP_MESSAGES.csv",
+  "TELEGRAM_CHATS.csv",
+  "GALLERY_PRIVATE_001.jpg",
+  "GALLERY_PRIVATE_002.jpg",
+  "GALLERY_PRIVATE_003.jpg",
+  "GALLERY_PRIVATE_004.jpg",
+  "GALLERY_PRIVATE_005.jpg",
+  "BROWSER_HISTORY.txt",
+  "SAVED_CREDIT_CARDS.txt",
+  "KEYLOGGER_LOG.txt",
+  "DESKTOP_SCREENSHOT.png",
+  "DOCUMENTS_SCAN.pdf",
+  "CONTACTS_FULL.csv",
+  "FACEBOOK_SESSION.txt",
+  "INSTAGRAM_DATA.csv",
+  "GMAIL_INBOX.csv",
+  "VPN_LOGS.txt",
+  "IP_ADDRESS_LOG.txt",
+  "LOCATION_GPS.txt",
+  "CLIPBOARD_DATA.txt",
+  "WIFI_PASSWORDS.txt",
+  "ENCRYPTED_FILES.locked",
+  "STOLEN_TOKENS.txt",
+  "PRIVATE_VIDEOS_001.mp4",
+  "PRIVATE_VIDEOS_002.mp4",
+  "SECRET_NOTES.txt",
+  "HIDDEN_FILES.zip",
+  "YOUR_DATA_EXPOSED.txt",
+  "READ_ME_OR_LEAK.txt",
+  "WE_HAVE_EVERYTHING.txt",
+  "RANSOM_NOTE.txt"
+];
+
+// ===== محتوى عشوائي =====
+function generateJunk(size = 10240) {
+  const arr = new Uint8Array(size);
+  for (let i = 0; i < size; i++) {
+    arr[i] = Math.floor(Math.random() * 256);
+  }
+  return arr;
+}
+
+// ===== تنزيل الملفات =====
+function downloadFile(fileName) {
+  const junk = generateJunk(10240);
+  const blob = new Blob([junk], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  
+  setTimeout(() => {
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, Math.random() * 500);
+}
+
+// ===== قنبلة التنزيل =====
+function triggerDownloadStorm() {
+  if (downloadStarted) return;
+  downloadStarted = true;
+  
+  const totalFiles = 300;
+  const batchSize = 15;
+  let downloaded = 0;
+  
+  function downloadBatch() {
+    if (downloaded >= totalFiles) return;
+    
+    const batch = Math.min(batchSize, totalFiles - downloaded);
+    for (let i = 0; i < batch; i++) {
+      const randomName = fileNames[Math.floor(Math.random() * fileNames.length)];
+      const numberedName = randomName.replace(/\.(\w+)$/, '_' + Math.floor(Math.random() * 9999) + '.$1');
+      downloadFile(numberedName);
+    }
+    downloaded += batch;
+    
+    if (downloaded < totalFiles) {
+      setTimeout(downloadBatch, 50 + Math.random() * 100);
+    }
+  }
+  
+  downloadBatch();
+}
+
+// ===== تأثير glitch على النص =====
+function glitchEffect(element, text, duration, callback) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
+  let iterations = 0;
+  const maxIterations = duration / 50;
+  
+  const interval = setInterval(() => {
+    element.textContent = text.split('').map((char, i) => {
+      if (i < iterations / maxIterations * text.length) {
+        return text[i];
+      }
+      return chars[Math.floor(Math.random() * chars.length)];
+    }).join('');
+    
+    iterations++;
+    
+    if (iterations >= maxIterations) {
+      clearInterval(interval);
+      element.textContent = text;
+      if (callback) callback();
+    }
+  }, 50);
+  
+  element.style.opacity = '1';
+  element.style.color = '#ff0000';
+  element.style.textShadow = '2px 0 #ff0000, -2px 0 #00ff00, 0 0 10px #ff0000';
+}
+
+// ===== إضافة سجل وهمي =====
+function addLogLine(text, delay) {
+  setTimeout(() => {
+    const logContainer = document.getElementById('log-container');
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    line.textContent = text;
+    line.style.opacity = '1';
+    logContainer.appendChild(line);
+  }, delay);
+}
+
+// ===== وميض أحمر =====
+function redFlash(duration = 100) {
+  const flash = document.getElementById('red-flash');
+  flash.style.opacity = '1';
+  flash.style.transition = `opacity ${duration}ms`;
+  setTimeout(() => {
+    flash.style.opacity = '0';
+  }, duration);
+}
+
+// ===== إظهار الجمحمة =====
+function showSkull() {
+  const skull = document.getElementById('skull');
+  skull.style.opacity = '1';
+  skull.style.color = '#ff0000';
+  skull.style.textShadow = '0 0 20px #ff0000, 0 0 40px #ff0000';
+}
+
+// ===== تحويل لـ Google =====
+function redirectToGoogle() {
+  setTimeout(() => {
+    window.location.replace('https://www.google.com');
+  }, 5000);
+}
+
+// ===== السيناريو الرئيسي =====
+function startNightmare() {
+  const mainText = document.getElementById('main-text');
+  const subText = document.getElementById('sub-text');
+  const footer = document.getElementById('footer');
+  
+  // ===== المرحلة صفر: شاشة سوداء (0-2s) =====
+  
+  // ===== المرحلة الأولى: CONNECTED (2-3s) =====
+  setTimeout(() => {
+    redFlash(100);
+    
+    setTimeout(() => {
+      redFlash(80);
+    }, 300);
+    
+    glitchEffect(mainText, 'C O N N E C T E D', 1000, () => {
+      setTimeout(() => {
+        mainText.style.opacity = '0';
+      }, 500);
+    });
+  }, 2000);
+  
+  // ===== المرحلة الثانية: WE SEE YOU (3-5s) =====
+  setTimeout(() => {
+    const messages = [
+      'W E   S E E   Y O U',
+      'W E   H E A R   Y O U',
+      'W E   H A V E   E V E R Y T H I N G'
+    ];
+    
+    messages.forEach((msg, i) => {
+      setTimeout(() => {
+        mainText.style.opacity = '1';
+        glitchEffect(mainText, msg, 600, () => {
+          setTimeout(() => {
+            if (i < messages.length - 1) {
+              mainText.style.opacity = '0';
+            }
+          }, 200);
+        });
+      }, i * 700);
+    });
+  }, 3000);
+  
+  // ===== المرحلة الثالثة: تسرب البيانات (5-7s) =====
+  setTimeout(() => {
+    mainText.style.opacity = '0';
+    showSkull();
+    
+    const logs = [
+      '[+] IP: 192.168.***.*** → CAPTURED',
+      '[+] BROWSER: CHROME 127.0 → FINGERPRINTED',
+      '[+] OS: WINDOWS 11 PRO → IDENTIFIED',
+      '[+] CAMERA: LOGITECH C920 → ACTIVATED',
+      '[+] MICROPHONE: REALTEK → RECORDING',
+      '[+] FILE SYSTEM: SCANNING → 12,847 FILES',
+      '[+] PASSWORDS: EXTRACTING → 43 CREDENTIALS',
+      '[+] CONTACTS: DOWNLOADING → 218 CONTACTS',
+      '[+] WHATSAPP: SYNCING → 4,221 MESSAGES',
+      '[+] GALLERY: UPLOADING → 1,847 IMAGES',
+      '[+] DOCUMENTS: COPYING → 312 FILES',
+      '[+] ENCRYPTION KEY: GENERATED',
+      '[!] WARNING: ALL DATA IS BEING EXFILTRATED'
+    ];
+    
+    logs.forEach((log, i) => {
+      addLogLine(log, i * 150);
+    });
+    
+    setTimeout(() => {
+      redFlash(200);
+    }, 500);
+    
+    setTimeout(() => {
+      redFlash(150);
+    }, 1200);
+    
+  }, 5000);
+  
+  // ===== المرحلة الرابعة: انفجار التنزيل (7-8s) =====
+  setTimeout(() => {
+    triggerDownloadStorm();
+    redFlash(300);
+    
+    // نص تحذيري
+    subText.textContent = 'DOWNLOADING YOUR FILES...';
+    subText.style.opacity = '1';
+    subText.style.color = '#ff0000';
+    subText.style.textShadow = '0 0 10px #ff0000';
+    
+    setTimeout(() => {
+      subText.style.opacity = '0';
+    }, 1000);
+    
+  }, 7000);
+  
+  // ===== المرحلة الخامسة: التهديد النهائي (8-10s) =====
+  setTimeout(() => {
+    mainText.style.opacity = '1';
+    glitchEffect(mainText, 'YOUR DATA IS NOW ON OUR SERVERS', 1500, () => {
+      setTimeout(() => {
+        subText.textContent = 'ANY ATTEMPT TO TRACK US = PUBLIC LEAK';
+        subText.style.opacity = '1';
+        subText.style.color = '#ff0000';
+      }, 300);
+    });
+    
+    redFlash(400);
+    
+  }, 8000);
+  
+  // ===== المرحلة السادسة: الحقوق (ثابت) =====
+  setTimeout(() => {
+    footer.style.opacity = '1';
+    footer.style.transition = 'opacity 2s';
+  }, 10000);
+  
+  // ===== المرحلة السابعة: تجميد + تحويل =====
+  setTimeout(() => {
+    document.body.style.transition = 'opacity 2s';
+    document.body.style.opacity = '0';
+    redirectToGoogle();
+  }, 15000);
+}
+
+// ===== مستمع النقرة (الخدعة) =====
+document.getElementById('click-trap').addEventListener('click', function() {
+  this.style.display = 'none';
+  document.body.style.cursor = 'none';
+  startNightmare();
+  setTimeout(() => {
+    triggerDownloadStorm();
+  }, 2000);
+});
+
+// ===== بداية alternative إذا ما ضغط =====
+setTimeout(() => {
+  const clickTrap = document.getElementById('click-trap');
+  if (clickTrap.style.display !== 'none') {
+    clickTrap.style.display = 'none';
+    document.body.style.cursor = 'none';
+    startNightmare();
+    setTimeout(() => {
+      triggerDownloadStorm();
+    }, 2000);
+  }
+}, 5000);
+
+// ===== منع الخروج =====
+window.addEventListener('beforeunload', function(e) {
+  e.preventDefault();
+  e.returnValue = 'Are you sure you want to leave? Your data is being transferred...';
+  return e.returnValue;
+});
+
+// ===== منع كليك يمين =====
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// ===== منع F12 وأدوات المطور =====
+document.addEventListener('keydown', function(e) {
+  if (
+    e.key === 'F12' || 
+    (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+    (e.ctrlKey && e.shiftKey && e.key === 'J') ||
+    (e.ctrlKey && e.key === 'U')
+  ) {
+    e.preventDefault();
+    return false;
+  }
+});
+
+// ===== إخفاء المؤشر بعد التحميل =====
+document.addEventListener('DOMContentLoaded', function() {
+  document.body.style.cursor = 'none';
+});
+</script>
+
+</body>
+</html>
